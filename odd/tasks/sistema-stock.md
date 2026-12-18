@@ -12,8 +12,9 @@ Sistema de escritorio de control de stock. Monolito modular: Tauri 2 + React/TS 
 
 ## Tasks
 
-- **T1 — Fase 0: Scaffolding** (S1, S2) · ruta: escritor `gentle-ai-worker` · commit `chore: scaffold Tauri 2 + React/TS + SQLx workspace`
-- **T2 — Fase 1: Núcleo** (S3, S4, S5) · ruta: escritor · commit `feat: productos, inventario y dashboard`
+- **T1 — Fase 0: Scaffolding** (S1, S2) · ruta: escritor `gentle-ai-worker` · commit `562c661` `chore: scaffold Tauri 2 + React/TS + SQLx workspace` ✅
+- **T2a — Fase 1: Backend núcleo** (S3, S4, S5) · ruta: escritor `gentle-ai-worker` · commit `feat: backend de catálogo, inventario y dashboard`
+- **T2b — Fase 1: Frontend** (S3, S5) · ruta: escritor · commit `feat: pantallas de productos, categorías, inventario y dashboard`
 - **T3 — Fase 2: Proveedores y Compras** (S3) · ruta: escritor · commit `feat: proveedores y compras`
 - **T4 — Fase 3: Reportes** (S3) · ruta: escritor · commit `feat: reportes y exportación CSV/PDF`
 - **T5 — Fase 4: Administración** (S3) · ruta: escritor · commit `feat: usuarios, roles, auditoría y backups`
@@ -25,3 +26,6 @@ Sistema de escritorio de control de stock. Monolito modular: Tauri 2 + React/TS 
 - **L2** — Decisiones: SQLite embebido v1 (capa desacoplada); MVP = Productos + Inventario + Dashboard; single-user sin login.
 - **L3** — "arranca con la fase 0 te paso el repositorio (recien lo cree : https://github.com/lMordhel/Sistema-de-Stock)"
 - **L4** — Entorno (CachyOS): Rust ausente; instalación vía `sudo pacman -Syu rust` (lo ejecuta el usuario). Tauri system deps ya presentes (webkit2gtk-4.1, gtk3, librsvg, gcc 16).
+- **L5** — Fase 0 completa: `cargo build/clippy/test/fmt` + `npm install/build` en verde. Baseline `54a546a` en main; scaffolding `562c661` en feat/stock-system (614 líneas, slice por encima de ~400 por plantilla/iconos generados; límite registrado).
+- **L6** — RDD desactivado para el clon (`gentle-ai review mode disable --scope clone`) por decisión del usuario (consumo de tokens). La revisión nativa de la Fase 0 quedó sin resolver (`lens_context_budget_exceeded`: 51 archivos, lock files + iconos superan el presupuesto del revisor) y se resolvió desactivando RDD; se reactivará manualmente cuando el proyecto esté en producción.
+- **L7** — "comienza la fase 1". Decisiones de diseño Fase 1: IDs INTEGER AUTOINCREMENT (SKU como clave de negocio única; UUID queda para la fase Postgres), precios en centavos enteros (INTEGER, no REAL: dinero nunca en coma flotante), umbral de stock bajo global = 5, valor de inventario = sale_price_cents.

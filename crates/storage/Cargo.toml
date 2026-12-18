@@ -6,3 +6,9 @@ description = "Persistence layer (SQLx + SQLite) for Sistema de Stock"
 
 [dependencies]
 sqlx.workspace = true
+stock-common = { path = "../common" }
+stock-core = { path = "../core" }
+async-trait.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
