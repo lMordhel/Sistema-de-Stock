@@ -7,6 +7,7 @@ import {
   registerMovement,
 } from "../lib/api";
 import { MOVEMENT_TYPES, movementLabel } from "../lib/movement";
+import { parseIntegerQuantity } from "../lib/quantity";
 import type {
   MovementType,
   Product,
@@ -80,13 +81,9 @@ export function InventoryView() {
       setFormError("Seleccione una variante.");
       return;
     }
-    if (quantity.trim() === "") {
-      setFormError("La cantidad es obligatoria.");
-      return;
-    }
-    const parsedQuantity = Number(quantity);
-    if (!Number.isInteger(parsedQuantity)) {
-      setFormError("La cantidad debe ser un número entero.");
+    const parsedQuantity = parseIntegerQuantity(quantity, movementType);
+    if (!parsedQuantity.ok) {
+      setFormError(parsedQuantity.error);
       return;
     }
 
@@ -95,7 +92,7 @@ export function InventoryView() {
       await registerMovement({
         variant_id: Number(variantId),
         movement_type: movementType,
-        quantity: parsedQuantity,
+        quantity: parsedQuantity.value,
         reference: reference.trim() || null,
         note: note.trim() || null,
       });
@@ -195,7 +192,8 @@ export function InventoryView() {
             </span>
             <input
               type="number"
-              step="1"
+              step={1}
+              min={movementType === "ajuste" ? undefined : 1}
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
