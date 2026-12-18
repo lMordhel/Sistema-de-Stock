@@ -10,16 +10,19 @@ pub mod entities;
 pub mod repositories;
 pub mod rules;
 
-pub use dto::{NewCategory, NewMovement, NewProduct, UpdateCategory, UpdateProduct};
+pub use dto::{
+    NewCategory, NewMovement, NewProduct, NewVariant, UpdateCategory, UpdateProduct, UpdateVariant,
+};
 pub use entities::{
-    Category, DashboardSummary, LowStockItem, MovementType, Product, ProductWithStock,
-    StockMovement,
+    Category, DashboardSummary, LowStockItem, MovementType, Product, ProductVariant, StockMovement,
+    VariantWithStock,
 };
 pub use repositories::{
     CategoryRepository, DashboardRepository, InventoryRepository, ProductRepository,
 };
 pub use rules::{
-    apply_movement, validate_category_name, validate_new_category, validate_new_product,
-    validate_update_category, validate_update_product, DEFAULT_MOVEMENTS_LIMIT,
-    LOW_STOCK_THRESHOLD, RECENT_MOVEMENTS_LIMIT,
+    apply_movement, derive_variant_label, normalize_optional_text, validate_category_name,
+    validate_new_category, validate_new_product, validate_new_variant, validate_update_category,
+    validate_update_product, validate_update_variant, DEFAULT_MOVEMENTS_LIMIT, LOW_STOCK_THRESHOLD,
+    RECENT_MOVEMENTS_LIMIT,
 };

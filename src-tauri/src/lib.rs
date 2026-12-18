@@ -9,8 +9,8 @@ pub use stock_storage;
 
 use stock_core::{
     Category, CategoryRepository, DashboardRepository, DashboardSummary, InventoryRepository,
-    LowStockItem, NewCategory, NewMovement, NewProduct, Product, ProductRepository,
-    ProductWithStock, StockMovement, UpdateCategory, UpdateProduct,
+    LowStockItem, NewCategory, NewMovement, NewProduct, NewVariant, Product, ProductRepository,
+    ProductVariant, StockMovement, UpdateCategory, UpdateProduct, UpdateVariant, VariantWithStock,
 };
 use stock_storage::SqliteStorage;
 use tauri::{Manager, State};
@@ -75,17 +75,6 @@ async fn list_products(state: State<'_, AppState>) -> CommandResult<Vec<Product>
 }
 
 #[tauri::command]
-async fn list_products_with_stock(
-    state: State<'_, AppState>,
-) -> CommandResult<Vec<ProductWithStock>> {
-    state
-        .storage
-        .list_products_with_stock()
-        .await
-        .map_err(|e| e.to_string())
-}
-
-#[tauri::command]
 async fn get_product(state: State<'_, AppState>, id: i64) -> CommandResult<Product> {
     state
         .storage
@@ -126,6 +115,65 @@ async fn delete_product(state: State<'_, AppState>, id: i64) -> CommandResult<()
 }
 
 #[tauri::command]
+async fn list_variants(
+    state: State<'_, AppState>,
+    product_id: i64,
+) -> CommandResult<Vec<ProductVariant>> {
+    state
+        .storage
+        .list_variants(product_id)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn add_variant(
+    state: State<'_, AppState>,
+    product_id: i64,
+    input: NewVariant,
+) -> CommandResult<ProductVariant> {
+    state
+        .storage
+        .add_variant(product_id, &input)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn update_variant(
+    state: State<'_, AppState>,
+    id: i64,
+    input: UpdateVariant,
+) -> CommandResult<ProductVariant> {
+    state
+        .storage
+        .update_variant(id, &input)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn delete_variant(state: State<'_, AppState>, id: i64) -> CommandResult<()> {
+    state
+        .storage
+        .delete_variant(id)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn list_variants_with_stock(
+    state: State<'_, AppState>,
+    product_id: Option<i64>,
+) -> CommandResult<Vec<VariantWithStock>> {
+    state
+        .storage
+        .list_variants_with_stock(product_id)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 async fn register_movement(
     state: State<'_, AppState>,
     input: NewMovement,
@@ -141,11 +189,12 @@ async fn register_movement(
 async fn list_movements(
     state: State<'_, AppState>,
     product_id: Option<i64>,
+    variant_id: Option<i64>,
     limit: Option<i64>,
 ) -> CommandResult<Vec<StockMovement>> {
     state
         .storage
-        .list_movements(product_id, limit)
+        .list_movements(product_id, variant_id, limit)
         .await
         .map_err(|e| e.to_string())
 }
@@ -186,11 +235,15 @@ pub fn run() {
             update_category,
             delete_category,
             list_products,
-            list_products_with_stock,
             get_product,
             create_product,
             update_product,
             delete_product,
+            list_variants,
+            add_variant,
+            update_variant,
+            delete_variant,
+            list_variants_with_stock,
             register_movement,
             list_movements,
             dashboard_summary,

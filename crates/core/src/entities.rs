@@ -47,8 +47,6 @@ impl MovementType {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Product {
     pub id: i64,
-    pub sku: String,
-    pub barcode: Option<String>,
     pub name: String,
     pub category_id: Option<i64>,
     pub unit: String,
@@ -59,11 +57,30 @@ pub struct Product {
     pub updated_at: String,
 }
 
-/// Stock movement entity.
+/// Product variant: the thing that is counted, scanned and has a SKU.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProductVariant {
+    pub id: i64,
+    pub product_id: i64,
+    pub size: Option<String>,
+    pub color: Option<String>,
+    pub sku: String,
+    pub barcode: Option<String>,
+    pub label: String,
+    pub is_default: bool,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+/// Stock movement entity enriched with the variant and product it belongs to.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StockMovement {
     pub id: i64,
+    pub variant_id: i64,
     pub product_id: i64,
+    pub product_name: String,
+    pub sku: String,
+    pub variant_label: String,
     pub movement_type: MovementType,
     pub quantity: i64,
     pub reference: Option<String>,
@@ -71,23 +88,27 @@ pub struct StockMovement {
     pub created_at: String,
 }
 
-/// Product whose stock is below the global threshold.
+/// Product variant whose stock is below the global threshold.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LowStockItem {
+    pub variant_id: i64,
     pub product_id: i64,
+    pub product_name: String,
     pub sku: String,
-    pub name: String,
+    pub size: Option<String>,
+    pub color: Option<String>,
+    pub label: String,
     pub quantity: i64,
 }
 
-/// A product together with its current stock quantity.
+/// A product variant together with its current stock quantity.
 ///
-/// `stock_quantity` is the quantity available right now. A product without a
-/// row in `stock` reports `0`.
+/// Serializes flat: the variant fields and `stock_quantity` share one JSON
+/// object. A variant without a row in `stock` reports `0`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ProductWithStock {
+pub struct VariantWithStock {
     #[serde(flatten)]
-    pub product: Product,
+    pub variant: ProductVariant,
     pub stock_quantity: i64,
 }
 
@@ -104,37 +125,37 @@ pub struct DashboardSummary {
 mod tests {
     use super::*;
 
-    fn sample_product() -> Product {
-        Product {
-            id: 1,
-            sku: "SKU-1".into(),
+    fn sample_variant() -> ProductVariant {
+        ProductVariant {
+            id: 3,
+            product_id: 1,
+            size: Some("S".into()),
+            color: Some("Negro".into()),
+            sku: "SKU-1-S".into(),
             barcode: None,
-            name: "Agua".into(),
-            category_id: None,
-            unit: "unit".into(),
-            purchase_price_cents: 100,
-            sale_price_cents: 200,
-            image_path: None,
+            label: "S / Negro".into(),
+            is_default: false,
             created_at: "2026-01-01 00:00:00".into(),
             updated_at: "2026-01-01 00:00:00".into(),
         }
     }
 
     #[test]
-    fn product_with_stock_serializes_flat() {
-        let item = ProductWithStock {
-            product: sample_product(),
+    fn variant_with_stock_serializes_flat() {
+        let item = VariantWithStock {
+            variant: sample_variant(),
             stock_quantity: 7,
         };
 
         let value = serde_json::to_value(&item).unwrap();
         let object = value.as_object().unwrap();
 
-        assert!(!object.contains_key("product"));
-        assert_eq!(object["id"], serde_json::json!(1));
-        assert_eq!(object["sku"], serde_json::json!("SKU-1"));
-        assert_eq!(object["name"], serde_json::json!("Agua"));
-        assert_eq!(object["sale_price_cents"], serde_json::json!(200));
+        assert!(!object.contains_key("variant"));
+        assert_eq!(object["id"], serde_json::json!(3));
+        assert_eq!(object["product_id"], serde_json::json!(1));
+        assert_eq!(object["sku"], serde_json::json!("SKU-1-S"));
+        assert_eq!(object["label"], serde_json::json!("S / Negro"));
+        assert_eq!(object["is_default"], serde_json::json!(false));
         assert_eq!(object["stock_quantity"], serde_json::json!(7));
     }
 }
