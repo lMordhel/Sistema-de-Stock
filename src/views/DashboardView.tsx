@@ -4,7 +4,6 @@ import {
   errorMessage,
   lowStockItems,
 } from "../lib/api";
-import { formatMoney } from "../lib/format";
 import { movementLabel } from "../lib/movement";
 import { variantTitle } from "../lib/variant";
 import type { DashboardSummary, LowStockItem } from "../lib/types";
@@ -49,17 +48,11 @@ export function DashboardView() {
 
       {summary && (
         <>
-          <section className="grid gap-4 sm:grid-cols-3">
+          <section className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <p className="text-sm text-slate-500">Total de productos</p>
               <p className="mt-2 text-3xl font-semibold">
                 {summary.total_productos}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Valor del inventario</p>
-              <p className="mt-2 text-3xl font-semibold">
-                ${formatMoney(summary.valor_inventario_cents)}
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">

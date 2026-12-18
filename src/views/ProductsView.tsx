@@ -11,7 +11,6 @@ import {
   updateProduct,
   updateVariant,
 } from "../lib/api";
-import { formatMoney, parseMoneyToCents } from "../lib/format";
 import type {
   Category,
   NewVariant,
@@ -24,9 +23,6 @@ import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback";
 interface ProductFormState {
   name: string;
   category_id: string;
-  unit: string;
-  purchase_price: string;
-  sale_price: string;
 }
 
 interface VariantFormState {
@@ -39,9 +35,6 @@ interface VariantFormState {
 const EMPTY_FORM: ProductFormState = {
   name: "",
   category_id: "",
-  unit: "unidad",
-  purchase_price: "",
-  sale_price: "",
 };
 
 const EMPTY_VARIANT_FORM: VariantFormState = {
@@ -50,10 +43,6 @@ const EMPTY_VARIANT_FORM: VariantFormState = {
   sku: "",
   barcode: "",
 };
-
-function centsToInput(cents: number): string {
-  return (cents / 100).toFixed(2);
-}
 
 function toVariantInput(form: VariantFormState): NewVariant {
   return {
@@ -156,9 +145,6 @@ export function ProductsView() {
       name: product.name,
       category_id:
         product.category_id !== null ? String(product.category_id) : "",
-      unit: product.unit,
-      purchase_price: centsToInput(product.purchase_price_cents),
-      sale_price: centsToInput(product.sale_price_cents),
     });
     setNewVariants([]);
     setFormError("");
@@ -193,23 +179,12 @@ export function ProductsView() {
     event.preventDefault();
     setFormError("");
 
-    const purchaseCents = parseMoneyToCents(form.purchase_price);
-    const saleCents = parseMoneyToCents(form.sale_price);
-    if (Number.isNaN(purchaseCents)) {
-      setFormError("El precio de compra no es un número válido.");
-      return;
-    }
-    if (Number.isNaN(saleCents)) {
-      setFormError("El precio de venta no es un número válido.");
-      return;
-    }
-
     const baseInput = {
       name: form.name.trim(),
       category_id: form.category_id === "" ? null : Number(form.category_id),
-      unit: form.unit.trim(),
-      purchase_price_cents: purchaseCents,
-      sale_price_cents: saleCents,
+      unit: editing ? editing.unit : "unidad",
+      purchase_price_cents: editing ? editing.purchase_price_cents : 0,
+      sale_price_cents: editing ? editing.sale_price_cents : 0,
       image_path: editing?.image_path ?? null,
     };
 
@@ -399,52 +374,6 @@ export function ProductsView() {
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-slate-700">
-                Unidad
-              </span>
-              <input
-                type="text"
-                value={form.unit}
-                onChange={(event) =>
-                  setForm({ ...form, unit: event.target.value })
-                }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                placeholder="Ej. unidad, caja, kg"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-slate-700">
-                Precio de compra ($)
-              </span>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={form.purchase_price}
-                onChange={(event) =>
-                  setForm({ ...form, purchase_price: event.target.value })
-                }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                placeholder="0,00"
-              />
-            </label>
-            <label className="block text-sm">
-              <span className="mb-1 block font-medium text-slate-700">
-                Precio de venta ($)
-              </span>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={form.sale_price}
-                onChange={(event) =>
-                  setForm({ ...form, sale_price: event.target.value })
-                }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
-                placeholder="0,00"
-              />
             </label>
           </div>
 
@@ -681,8 +610,6 @@ export function ProductsView() {
               <tr>
                 <th className="px-4 py-3">Producto</th>
                 <th className="px-4 py-3">Categoría</th>
-                <th className="px-4 py-3 text-right">Compra</th>
-                <th className="px-4 py-3 text-right">Venta</th>
                 <th className="px-4 py-3">Variantes</th>
                 <th className="px-4 py-3 text-right">Acciones</th>
               </tr>
@@ -701,12 +628,6 @@ export function ProductsView() {
                       {product.category_id !== null
                         ? categoryNames.get(product.category_id) ?? "—"
                         : "—"}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      ${formatMoney(product.purchase_price_cents)}
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      ${formatMoney(product.sale_price_cents)}
                     </td>
                     <td className="px-4 py-3">
                       {productVariants.length === 0 ? (
@@ -729,8 +650,7 @@ export function ProductsView() {
                                   Stock:{" "}
                                   <span className="font-semibold text-slate-700">
                                     {variant.stock_quantity}
-                                  </span>{" "}
-                                  {product.unit}
+                                  </span>
                                   {variant.barcode
                                     ? ` · ${variant.barcode}`
                                     : ""}
