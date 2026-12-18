@@ -1,17 +1,14 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
-  ALL_MOVEMENTS_LIMIT,
   createProduct,
   deleteProduct,
   errorMessage,
   listCategories,
-  listMovements,
-  listProducts,
+  listProductsWithStock,
   updateProduct,
 } from "../lib/api";
 import { formatMoney, parseMoneyToCents } from "../lib/format";
-import { calculateStockByProduct } from "../lib/movement";
-import type { Category, Product } from "../lib/types";
+import type { Category, Product, ProductWithStock } from "../lib/types";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback";
 
 interface ProductFormState {
@@ -39,11 +36,8 @@ function centsToInput(cents: number): string {
 }
 
 export function ProductsView() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<ProductWithStock[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [stockByProduct, setStockByProduct] = useState<Map<number, number>>(
-    new Map(),
-  );
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
@@ -57,14 +51,12 @@ export function ProductsView() {
     setLoading(true);
     setError("");
     try {
-      const [productsData, categoriesData, movementsData] = await Promise.all([
-        listProducts(),
+      const [productsData, categoriesData] = await Promise.all([
+        listProductsWithStock(),
         listCategories(),
-        listMovements(undefined, ALL_MOVEMENTS_LIMIT),
       ]);
       setProducts(productsData);
       setCategories(categoriesData);
-      setStockByProduct(calculateStockByProduct(movementsData));
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -380,7 +372,7 @@ export function ProductsView() {
                     ${formatMoney(product.sale_price_cents)}
                   </td>
                   <td className="px-4 py-3 text-right font-semibold">
-                    {stockByProduct.get(product.id) ?? 0} {product.unit}
+                    {product.stock_quantity} {product.unit}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex justify-end gap-2">

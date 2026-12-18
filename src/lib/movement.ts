@@ -1,4 +1,4 @@
-import type { MovementType, StockMovement } from "./types";
+import type { MovementType } from "./types";
 
 export const MOVEMENT_TYPES: MovementType[] = [
   "entrada",
@@ -25,23 +25,4 @@ export function movementLabel(type: MovementType): string {
  */
 export function movementDelta(type: MovementType, quantity: number): number {
   return type === "salida" ? -quantity : quantity;
-}
-
-/**
- * Derive current stock per product from the movement history.
- */
-export function calculateStockByProduct(
-  movements: ReadonlyArray<
-    Pick<StockMovement, "product_id" | "movement_type" | "quantity">
-  >,
-): Map<number, number> {
-  const stock = new Map<number, number>();
-  for (const movement of movements) {
-    const current = stock.get(movement.product_id) ?? 0;
-    stock.set(
-      movement.product_id,
-      current + movementDelta(movement.movement_type, movement.quantity),
-    );
-  }
-  return stock;
 }

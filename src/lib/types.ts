@@ -20,6 +20,17 @@ export interface Product {
   updated_at: string;
 }
 
+export interface ProductWithStock extends Product {
+  stock_quantity: number;
+}
+
+export interface LowStockItem {
+  product_id: number;
+  sku: string;
+  name: string;
+  quantity: number;
+}
+
 export interface StockMovement {
   id: number;
   product_id: number;

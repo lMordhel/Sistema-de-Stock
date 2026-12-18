@@ -2,17 +2,21 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import {
   errorMessage,
   listMovements,
-  listProducts,
+  listProductsWithStock,
   registerMovement,
 } from "../lib/api";
 import { MOVEMENT_TYPES, movementLabel } from "../lib/movement";
-import type { MovementType, Product, StockMovement } from "../lib/types";
+import type {
+  MovementType,
+  ProductWithStock,
+  StockMovement,
+} from "../lib/types";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback";
 
 const HISTORY_LIMIT = 200;
 
 export function InventoryView() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<ProductWithStock[]>([]);
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -29,7 +33,7 @@ export function InventoryView() {
     setError("");
     try {
       const [productsData, movementsData] = await Promise.all([
-        listProducts(),
+        listProductsWithStock(),
         listMovements(undefined, HISTORY_LIMIT),
       ]);
       setProducts(productsData);
@@ -121,7 +125,7 @@ export function InventoryView() {
               <option value="">Seleccione un producto</option>
               {products.map((product) => (
                 <option key={product.id} value={product.id}>
-                  {product.sku} — {product.name}
+                  {product.sku} — {product.name} (stock: {product.stock_quantity})
                 </option>
               ))}
             </select>

@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ALL_MOVEMENTS_LIMIT,
   dashboardSummary,
   errorMessage,
-  listMovements,
   listProducts,
+  lowStockItems,
 } from "../lib/api";
 import { formatMoney } from "../lib/format";
-import { calculateStockByProduct, movementLabel } from "../lib/movement";
+import { movementLabel } from "../lib/movement";
 import type {
   DashboardSummary,
+  LowStockItem,
   Product,
-  StockMovement,
 } from "../lib/types";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback";
 
@@ -20,7 +19,7 @@ const LOW_STOCK_THRESHOLD = 5;
 export function DashboardView() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
-  const [movements, setMovements] = useState<StockMovement[]>([]);
+  const [lowStock, setLowStock] = useState<LowStockItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -28,14 +27,14 @@ export function DashboardView() {
     setLoading(true);
     setError("");
     try {
-      const [summaryData, productsData, movementsData] = await Promise.all([
+      const [summaryData, productsData, lowStockData] = await Promise.all([
         dashboardSummary(),
         listProducts(),
-        listMovements(undefined, ALL_MOVEMENTS_LIMIT),
+        lowStockItems(),
       ]);
       setSummary(summaryData);
       setProducts(productsData);
-      setMovements(movementsData);
+      setLowStock(lowStockData);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -47,29 +46,9 @@ export function DashboardView() {
     void load();
   }, [load]);
 
-  const stockByProduct = useMemo(
-    () => calculateStockByProduct(movements),
-    [movements],
-  );
-
   const productNames = useMemo(
     () => new Map(products.map((product) => [product.id, product.name])),
     [products],
-  );
-
-  const lowStockProducts = useMemo(
-    () =>
-      products
-        .map((product) => ({
-          product,
-          stock: stockByProduct.get(product.id) ?? 0,
-        }))
-        .filter((item) => item.stock < LOW_STOCK_THRESHOLD)
-        .sort(
-          (a, b) =>
-            a.stock - b.stock || a.product.id - b.product.id,
-        ),
-    [products, stockByProduct],
   );
 
   if (loading) {
@@ -111,7 +90,7 @@ export function DashboardView() {
               <p className="mb-4 mt-1 text-xs text-slate-500">
                 Incluye productos sin existencias (stock 0).
               </p>
-              {lowStockProducts.length === 0 ? (
+              {lowStock.length === 0 ? (
                 <EmptyState message="No hay productos con stock bajo." />
               ) : (
                 <div className="overflow-x-auto">
@@ -124,17 +103,17 @@ export function DashboardView() {
                       </tr>
                     </thead>
                     <tbody>
-                      {lowStockProducts.map(({ product, stock }) => (
+                      {lowStock.map((item) => (
                         <tr
-                          key={product.id}
+                          key={item.product_id}
                           className="border-b border-slate-100 last:border-0"
                         >
                           <td className="py-2 pr-3 font-mono text-xs text-slate-600">
-                            {product.sku}
+                            {item.sku}
                           </td>
-                          <td className="py-2 pr-3">{product.name}</td>
+                          <td className="py-2 pr-3">{item.name}</td>
                           <td className="py-2 text-right font-semibold text-amber-700">
-                            {stock}
+                            {item.quantity}
                           </td>
                         </tr>
                       ))}

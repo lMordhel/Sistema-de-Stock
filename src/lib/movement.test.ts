@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { calculateStockByProduct, movementLabel } from "./movement";
+import { MOVEMENT_TYPES, movementDelta, movementLabel } from "./movement";
+
+describe("MOVEMENT_TYPES", () => {
+  it("lists every movement type", () => {
+    expect(MOVEMENT_TYPES).toEqual([
+      "entrada",
+      "salida",
+      "ajuste",
+      "devolucion",
+    ]);
+  });
+});
 
 describe("movementLabel", () => {
   it("returns a Spanish label for every movement type", () => {
@@ -10,18 +21,11 @@ describe("movementLabel", () => {
   });
 });
 
-describe("calculateStockByProduct", () => {
-  it("sums signed movements per product", () => {
-    const stock = calculateStockByProduct([
-      { product_id: 1, movement_type: "entrada", quantity: 10 },
-      { product_id: 1, movement_type: "salida", quantity: 3 },
-      { product_id: 1, movement_type: "devolucion", quantity: 2 },
-      { product_id: 1, movement_type: "ajuste", quantity: -1 },
-      { product_id: 2, movement_type: "entrada", quantity: 4 },
-    ]);
-
-    expect(stock.get(1)).toBe(8);
-    expect(stock.get(2)).toBe(4);
-    expect(stock.get(3) ?? 0).toBe(0);
+describe("movementDelta", () => {
+  it("subtracts salida and keeps the signed quantity otherwise", () => {
+    expect(movementDelta("entrada", 10)).toBe(10);
+    expect(movementDelta("salida", 3)).toBe(-3);
+    expect(movementDelta("ajuste", -1)).toBe(-1);
+    expect(movementDelta("devolucion", 2)).toBe(2);
   });
 });

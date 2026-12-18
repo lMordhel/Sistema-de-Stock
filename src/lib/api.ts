@@ -2,10 +2,12 @@ import { invoke } from "@tauri-apps/api/core";
 import type {
   Category,
   DashboardSummary,
+  LowStockItem,
   NewCategory,
   NewMovement,
   NewProduct,
   Product,
+  ProductWithStock,
   StockMovement,
   UpdateCategory,
   UpdateProduct,
@@ -42,6 +44,10 @@ export function deleteCategory(id: number): Promise<void> {
 
 export function listProducts(): Promise<Product[]> {
   return invoke<Product[]>("list_products");
+}
+
+export function listProductsWithStock(): Promise<ProductWithStock[]> {
+  return invoke<ProductWithStock[]>("list_products_with_stock");
 }
 
 export function getProduct(id: number): Promise<Product> {
@@ -81,5 +87,6 @@ export function dashboardSummary(): Promise<DashboardSummary> {
   return invoke<DashboardSummary>("dashboard_summary");
 }
 
-/** Large limit used to rebuild per-product stock from the movement history. */
-export const ALL_MOVEMENTS_LIMIT = 1_000_000;
+export function lowStockItems(): Promise<LowStockItem[]> {
+  return invoke<LowStockItem[]>("low_stock_items");
+}
