@@ -21,10 +21,11 @@ Sistema de escritorio de control de stock. Monolito modular: Tauri 2 + React/TS 
 - **T2e — Fase 1: Config de builds rápidos** (S1) · ruta: escritor · commit `d64bba7` `chore: speed up dev builds` ✅
 - **T2f — Fase 1: Backend de variantes** (S6) · ruta: escritor · commit `feat: variants with stock per size and color`
 - **T2g — Fase 1: Frontend de variantes** (S6) · ruta: escritor · commit `feat: manage product variants in the ui`
-- **T3 — Fase 2: Proveedores y Compras** (S3) · ruta: escritor · commit `feat: proveedores y compras`
-- **T4 — Fase 3: Reportes** (S3) · ruta: escritor · commit `feat: reportes y exportación CSV/PDF`
+- **T3 — Fase 2: Proveedores y Compras** (S3, S6) · ruta: escritor · commit `feat: proveedores y compras por variante`
+- **T4 — Fase 3: Reportes** (S3) · ruta: escritor · commit `feat: reportes y exportación CSV`
 - **T5 — Fase 4: Administración** (S3) · ruta: escritor · commit `feat: usuarios, roles, auditoría y backups`
 - **T6 — Fase futura: API Axum + PostgreSQL** (S1) · ruta: escritor · commit `feat: api rest axum`
+- **T7 — Precios (en pausa, cuando el usuario lo pida)**: reactivar precio de compra/venta en el formulario y la tarjeta de valor de inventario; las columnas siguen en la base con 0 (S3).
 
 ## Log
 
@@ -39,3 +40,5 @@ Sistema de escritorio de control de stock. Monolito modular: Tauri 2 + React/TS 
 - **L9** — Fase 1b (frontend) completa en `c11053f`. Desviación detectada: los comandos Tauri no exponen stock por producto ni ítems de stock bajo (existen `get_stock`/`low_stock_items` en el trait pero no como comandos), así que el frontend derivó el stock leyendo todo el historial (`list_movements(limit=1_000_000)`). Se corrige en T2c (comandos) + T2d (frontend los consume).
 - **L10** — Fase 1 CERRADA. `1816d27` expone `list_products_with_stock` (LEFT JOIN, sin N+1) y `low_stock_items`; `25ee1ae` hace que el frontend consuma el stock real (el frontend ya no deriva stock del historial); `d64bba7` acelera los builds (`default-members` sin `src-tauri`, debug solo tablas de línea en nuestros crates y ninguna en dependencias, linker lld, jobs=4). Protocolo de verificación acordado con el usuario: `cargo check -p ...`, `cargo test -p ...`, clippy al cierre, `--workspace` solo una vez por hito.
 - **L11** — Corrección de requisito (S6). Texto recibido: «El requisito no estaba escrito. El spec decía "Productos: SKU, código de barras, categorías, unidades, precios" y nada de tallas. El agente implementó exactamente lo que decía el spec. Es un hueco de especificación. [...] El modelo actual no sirve para ropa: stock (product_id PK, quantity) -- UNA cantidad por producto. En una tienda de ropa, "Camisa blanca" no tiene una cantidad. Tiene 3 en S, 0 en M, 5 en L. Si guardás un solo número, el sistema miente. La solución de la industria no es "agregar un campo talla". Es separar modelo de variante: Producto "Camisa Oxford" ← lo que diseñás, con precio y categoría; Variante talla S, blanco → 3 ← lo que se cuenta y se escanea; y la decisión clave: todo producto tiene al menos una variante. Si no tiene tallas, tiene una sola variante "Único".» Decisión del usuario: refactorizar ahora (antes de Fase 2) y usar columnas fijas `size` y `color` en `product_variants`.
+- **L12** — «el stock es siempre en cantidad de entero, no existe una camisa con el stock 0.3; son 3 o nada» → el backend ya es `i64`/`INTEGER`; se validó también en el formulario (`parseIntegerQuantity`, commit `2f014ba`).
+- **L13** — «la idea de este stock es solo para ver cantidad de productos en el almacén, el precio como tal aún no, será para añadir luego» → se quitaron unidad y precios del formulario y del listado, y la tarjeta de valor de inventario del dashboard (commit `522abe6`). Los precios quedan en pausa (T7) y las columnas siguen en la base con 0.
