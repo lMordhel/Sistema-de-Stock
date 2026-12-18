@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "rust-best-practices": {
+      "computedHash": "21a5d60370c74f363daf2fa9f62a4c5b8988abc42f3d068a77e5d802829ef194",
+      "source": "rust-axum-kit.surge.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://rust-axum-kit.surge.sh/",
+      "wellKnownDigest": "sha256:89773503e74f3ec097b8ca5aa9058471a8af44eb14ac52b27b74837c901c12f6"
+    }
+  },
+  "version": 2
+}

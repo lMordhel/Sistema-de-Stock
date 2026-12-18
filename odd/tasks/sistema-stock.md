@@ -1,0 +1,27 @@
+# Sistema de Stock (Rust + Tauri 2)
+
+Sistema de escritorio de control de stock. Monolito modular: Tauri 2 + React/TS + SQLx (SQLite en v1, PostgreSQL en fase futura con API Axum). Base: `stack.md`.
+
+## Specs
+
+- **S1 — Stack tecnológico** (de `stack.md` §1): Rust (principal), Tauri 2, React + TypeScript, PostgreSQL, Tailwind CSS, SQLx + PostgreSQL. Complementarias: Tokio, Axum, Serde, UUID, Chrono, Tracing, SQLx Migrate, Vitest, Cargo Test. *(v1 usa SQLite; Postgres queda para la fase de API.)*
+- **S2 — Arquitectura monolito modular** (de `stack.md` §2): "no conectaremos React directamente a PostgreSQL. El acceso a los datos estará controlado por Rust." Sin microservicios. Capas: Frontend (React) → Tauri Commands/IPC → Rust (casos de uso, validaciones, reglas) → SQLx → DB.
+- **S3 — Módulos funcionales** (de `stack.md` §3): Dashboard, Productos, Control de inventario, Proveedores, Reportes, Administración.
+- **S4 — Movimientos de inventario** (de `stack.md` §4): tipos entrada / salida / ajuste / devolución; cada movimiento registra producto, cantidad, tipo, fecha, usuario y referencia; "las operaciones deben ejecutarse dentro de transacciones SQL para evitar inconsistencias."
+- **S5 — Decisiones de planificación** (del usuario): base de datos SQLite embebida en v1 con capa de persistencia desacoplada (migrable a Postgres); MVP = Productos + Inventario + Dashboard; single-user sin login (usuarios/roles en fase posterior).
+
+## Tasks
+
+- **T1 — Fase 0: Scaffolding** (S1, S2) · ruta: escritor `gentle-ai-worker` · commit `chore: scaffold Tauri 2 + React/TS + SQLx workspace`
+- **T2 — Fase 1: Núcleo** (S3, S4, S5) · ruta: escritor · commit `feat: productos, inventario y dashboard`
+- **T3 — Fase 2: Proveedores y Compras** (S3) · ruta: escritor · commit `feat: proveedores y compras`
+- **T4 — Fase 3: Reportes** (S3) · ruta: escritor · commit `feat: reportes y exportación CSV/PDF`
+- **T5 — Fase 4: Administración** (S3) · ruta: escritor · commit `feat: usuarios, roles, auditoría y backups`
+- **T6 — Fase futura: API Axum + PostgreSQL** (S1) · ruta: escritor · commit `feat: api rest axum`
+
+## Log
+
+- **L1** — "tengo mente , un sistema de stock en rust , hay aun proto plan en stack.md , planifiquemoslo"
+- **L2** — Decisiones: SQLite embebido v1 (capa desacoplada); MVP = Productos + Inventario + Dashboard; single-user sin login.
+- **L3** — "arranca con la fase 0 te paso el repositorio (recien lo cree : https://github.com/lMordhel/Sistema-de-Stock)"
+- **L4** — Entorno (CachyOS): Rust ausente; instalación vía `sudo pacman -Syu rust` (lo ejecuta el usuario). Tauri system deps ya presentes (webkit2gtk-4.1, gtk3, librsvg, gcc 16).
