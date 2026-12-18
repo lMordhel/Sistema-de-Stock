@@ -1,0 +1,8 @@
+[package]
+name = "stock-storage"
+version = "0.1.0"
+edition = "2021"
+description = "Persistence layer (SQLx + SQLite) for Sistema de Stock"
+
+[dependencies]
+sqlx.workspace = true

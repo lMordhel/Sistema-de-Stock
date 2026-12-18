@@ -1,0 +1,9 @@
+[package]
+name = "stock-common"
+version = "0.1.0"
+edition = "2021"
+description = "Shared error types and serialization for Sistema de Stock"
+
+[dependencies]
+serde.workspace = true
+thiserror.workspace = true

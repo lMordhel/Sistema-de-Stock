@@ -1,0 +1,25 @@
+[package]
+name = "stock-desktop"
+version = "0.1.0"
+description = "Sistema de Stock — desktop application"
+authors = ["you"]
+edition = "2021"
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "stock_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+serde.workspace = true
+serde_json.workspace = true
+stock-common = { path = "../crates/common" }
+stock-core = { path = "../crates/core" }
+stock-storage = { path = "../crates/storage" }

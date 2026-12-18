@@ -1,0 +1,8 @@
+[package]
+name = "stock-core"
+version = "0.1.0"
+edition = "2021"
+description = "Domain entities and use cases for Sistema de Stock"
+
+[dependencies]
+stock-common = { path = "../common" }
