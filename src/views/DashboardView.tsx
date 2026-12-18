@@ -1,24 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   dashboardSummary,
   errorMessage,
-  listProducts,
   lowStockItems,
 } from "../lib/api";
 import { formatMoney } from "../lib/format";
 import { movementLabel } from "../lib/movement";
-import type {
-  DashboardSummary,
-  LowStockItem,
-  Product,
-} from "../lib/types";
+import { variantTitle } from "../lib/variant";
+import type { DashboardSummary, LowStockItem } from "../lib/types";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback";
 
 const LOW_STOCK_THRESHOLD = 5;
 
 export function DashboardView() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
-  const [products, setProducts] = useState<Product[]>([]);
   const [lowStock, setLowStock] = useState<LowStockItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,13 +22,11 @@ export function DashboardView() {
     setLoading(true);
     setError("");
     try {
-      const [summaryData, productsData, lowStockData] = await Promise.all([
+      const [summaryData, lowStockData] = await Promise.all([
         dashboardSummary(),
-        listProducts(),
         lowStockItems(),
       ]);
       setSummary(summaryData);
-      setProducts(productsData);
       setLowStock(lowStockData);
     } catch (err) {
       setError(errorMessage(err));
@@ -45,11 +38,6 @@ export function DashboardView() {
   useEffect(() => {
     void load();
   }, [load]);
-
-  const productNames = useMemo(
-    () => new Map(products.map((product) => [product.id, product.name])),
-    [products],
-  );
 
   if (loading) {
     return <LoadingState label="Cargando dashboard..." />;
@@ -75,7 +63,9 @@ export function DashboardView() {
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-slate-500">Productos con stock bajo</p>
+              <p className="text-sm text-slate-500">
+                Variantes con stock bajo
+              </p>
               <p className="mt-2 text-3xl font-semibold text-amber-600">
                 {summary.productos_stock_bajo}
               </p>
@@ -85,33 +75,35 @@ export function DashboardView() {
           <section className="grid gap-6 lg:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
               <h3 className="text-base font-semibold">
-                Productos con stock bajo (&lt; {LOW_STOCK_THRESHOLD})
+                Variantes con stock bajo (&lt; {LOW_STOCK_THRESHOLD})
               </h3>
               <p className="mb-4 mt-1 text-xs text-slate-500">
-                Incluye productos sin existencias (stock 0).
+                Incluye variantes sin existencias (stock 0).
               </p>
               {lowStock.length === 0 ? (
-                <EmptyState message="No hay productos con stock bajo." />
+                <EmptyState message="No hay variantes con stock bajo." />
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
                       <tr>
                         <th className="py-2 pr-3">SKU</th>
-                        <th className="py-2 pr-3">Producto</th>
+                        <th className="py-2 pr-3">Producto / variante</th>
                         <th className="py-2 text-right">Stock</th>
                       </tr>
                     </thead>
                     <tbody>
                       {lowStock.map((item) => (
                         <tr
-                          key={item.product_id}
+                          key={item.variant_id}
                           className="border-b border-slate-100 last:border-0"
                         >
                           <td className="py-2 pr-3 font-mono text-xs text-slate-600">
                             {item.sku}
                           </td>
-                          <td className="py-2 pr-3">{item.name}</td>
+                          <td className="py-2 pr-3">
+                            {variantTitle(item.product_name, item.label)}
+                          </td>
                           <td className="py-2 text-right font-semibold text-amber-700">
                             {item.quantity}
                           </td>
@@ -136,7 +128,7 @@ export function DashboardView() {
                     <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
                       <tr>
                         <th className="py-2 pr-3">Fecha</th>
-                        <th className="py-2 pr-3">Producto</th>
+                        <th className="py-2 pr-3">Producto / variante</th>
                         <th className="py-2 pr-3">Tipo</th>
                         <th className="py-2 text-right">Cantidad</th>
                       </tr>
@@ -151,8 +143,10 @@ export function DashboardView() {
                             {movement.created_at}
                           </td>
                           <td className="py-2 pr-3">
-                            {productNames.get(movement.product_id) ??
-                              `Producto #${movement.product_id}`}
+                            {variantTitle(
+                              movement.product_name,
+                              movement.variant_label,
+                            )}
                           </td>
                           <td className="py-2 pr-3">
                             {movementLabel(movement.movement_type)}

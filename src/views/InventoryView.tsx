@@ -2,27 +2,31 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import {
   errorMessage,
   listMovements,
-  listProductsWithStock,
+  listProducts,
+  listVariantsWithStock,
   registerMovement,
 } from "../lib/api";
 import { MOVEMENT_TYPES, movementLabel } from "../lib/movement";
 import type {
   MovementType,
-  ProductWithStock,
+  Product,
   StockMovement,
+  VariantWithStock,
 } from "../lib/types";
 import { EmptyState, ErrorBanner, LoadingState } from "../components/Feedback";
 
 const HISTORY_LIMIT = 200;
 
 export function InventoryView() {
-  const [products, setProducts] = useState<ProductWithStock[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [variants, setVariants] = useState<VariantWithStock[]>([]);
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [productId, setProductId] = useState("");
+  const [variantId, setVariantId] = useState("");
   const [movementType, setMovementType] = useState<MovementType>("entrada");
   const [quantity, setQuantity] = useState("");
   const [reference, setReference] = useState("");
@@ -32,11 +36,13 @@ export function InventoryView() {
     setLoading(true);
     setError("");
     try {
-      const [productsData, movementsData] = await Promise.all([
-        listProductsWithStock(),
-        listMovements(undefined, HISTORY_LIMIT),
+      const [productsData, variantsData, movementsData] = await Promise.all([
+        listProducts(),
+        listVariantsWithStock(),
+        listMovements(undefined, undefined, HISTORY_LIMIT),
       ]);
       setProducts(productsData);
+      setVariants(variantsData);
       setMovements(movementsData);
     } catch (err) {
       setError(errorMessage(err));
@@ -49,10 +55,18 @@ export function InventoryView() {
     void load();
   }, [load]);
 
-  const productNames = useMemo(
-    () => new Map(products.map((product) => [product.id, product.name])),
-    [products],
-  );
+  const productVariants = useMemo(() => {
+    if (productId === "") {
+      return [];
+    }
+    const selected = Number(productId);
+    return variants.filter((variant) => variant.product_id === selected);
+  }, [productId, variants]);
+
+  function handleProductChange(nextProductId: string) {
+    setProductId(nextProductId);
+    setVariantId("");
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -60,6 +74,10 @@ export function InventoryView() {
 
     if (productId === "") {
       setFormError("Seleccione un producto.");
+      return;
+    }
+    if (variantId === "") {
+      setFormError("Seleccione una variante.");
       return;
     }
     if (quantity.trim() === "") {
@@ -75,7 +93,7 @@ export function InventoryView() {
     setSubmitting(true);
     try {
       await registerMovement({
-        product_id: Number(productId),
+        variant_id: Number(variantId),
         movement_type: movementType,
         quantity: parsedQuantity,
         reference: reference.trim() || null,
@@ -113,19 +131,44 @@ export function InventoryView() {
         </div>
         <ErrorBanner message={formError} />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          <label className="block text-sm lg:col-span-2">
+          <label className="block text-sm">
             <span className="mb-1 block font-medium text-slate-700">
               Producto
             </span>
             <select
               value={productId}
-              onChange={(event) => setProductId(event.target.value)}
+              onChange={(event) => handleProductChange(event.target.value)}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
             >
               <option value="">Seleccione un producto</option>
               {products.map((product) => (
                 <option key={product.id} value={product.id}>
-                  {product.sku} — {product.name} (stock: {product.stock_quantity})
+                  {product.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-slate-700">
+              Variante
+            </span>
+            <select
+              value={variantId}
+              onChange={(event) => setVariantId(event.target.value)}
+              disabled={productId === ""}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none disabled:bg-slate-50 disabled:text-slate-400"
+            >
+              <option value="">
+                {productId === ""
+                  ? "Seleccione un producto"
+                  : productVariants.length === 0
+                    ? "Sin variantes"
+                    : "Seleccione una variante"}
+              </option>
+              {productVariants.map((variant) => (
+                <option key={variant.id} value={variant.id}>
+                  {variant.label} — {variant.sku} (stock:{" "}
+                  {variant.stock_quantity})
                 </option>
               ))}
             </select>
@@ -171,7 +214,7 @@ export function InventoryView() {
               placeholder="Ej. Factura 001"
             />
           </label>
-          <label className="block text-sm lg:col-span-4">
+          <label className="block text-sm lg:col-span-5">
             <span className="mb-1 block font-medium text-slate-700">Nota</span>
             <input
               type="text"
@@ -202,6 +245,7 @@ export function InventoryView() {
                 <tr>
                   <th className="px-4 py-3">Fecha</th>
                   <th className="px-4 py-3">Producto</th>
+                  <th className="px-4 py-3">Variante</th>
                   <th className="px-4 py-3">Tipo</th>
                   <th className="px-4 py-3 text-right">Cantidad</th>
                   <th className="px-4 py-3">Referencia</th>
@@ -218,8 +262,10 @@ export function InventoryView() {
                       {movement.created_at}
                     </td>
                     <td className="px-4 py-3 font-medium">
-                      {productNames.get(movement.product_id) ??
-                        `Producto #${movement.product_id}`}
+                      {movement.product_name}
+                    </td>
+                    <td className="px-4 py-3 text-slate-600">
+                      {movement.variant_label}
                     </td>
                     <td className="px-4 py-3">
                       {movementLabel(movement.movement_type)}

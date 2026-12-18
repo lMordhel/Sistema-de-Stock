@@ -6,11 +6,14 @@ import type {
   NewCategory,
   NewMovement,
   NewProduct,
+  NewVariant,
   Product,
-  ProductWithStock,
+  ProductVariant,
   StockMovement,
   UpdateCategory,
   UpdateProduct,
+  UpdateVariant,
+  VariantWithStock,
 } from "./types";
 
 export function errorMessage(error: unknown): string {
@@ -46,10 +49,6 @@ export function listProducts(): Promise<Product[]> {
   return invoke<Product[]>("list_products");
 }
 
-export function listProductsWithStock(): Promise<ProductWithStock[]> {
-  return invoke<ProductWithStock[]>("list_products_with_stock");
-}
-
 export function getProduct(id: number): Promise<Product> {
   return invoke<Product>("get_product", { id });
 }
@@ -69,16 +68,48 @@ export function deleteProduct(id: number): Promise<void> {
   return invoke<void>("delete_product", { id });
 }
 
+export function listVariants(productId: number): Promise<ProductVariant[]> {
+  return invoke<ProductVariant[]>("list_variants", { productId });
+}
+
+export function addVariant(
+  productId: number,
+  input: NewVariant,
+): Promise<ProductVariant> {
+  return invoke<ProductVariant>("add_variant", { productId, input });
+}
+
+export function updateVariant(
+  id: number,
+  input: UpdateVariant,
+): Promise<ProductVariant> {
+  return invoke<ProductVariant>("update_variant", { id, input });
+}
+
+export function deleteVariant(id: number): Promise<void> {
+  return invoke<void>("delete_variant", { id });
+}
+
+export function listVariantsWithStock(
+  productId?: number,
+): Promise<VariantWithStock[]> {
+  return invoke<VariantWithStock[]>("list_variants_with_stock", {
+    productId: productId ?? null,
+  });
+}
+
 export function registerMovement(input: NewMovement): Promise<StockMovement> {
   return invoke<StockMovement>("register_movement", { input });
 }
 
 export function listMovements(
   productId?: number,
+  variantId?: number,
   limit?: number,
 ): Promise<StockMovement[]> {
   return invoke<StockMovement[]>("list_movements", {
     productId: productId ?? null,
+    variantId: variantId ?? null,
     limit: limit ?? null,
   });
 }

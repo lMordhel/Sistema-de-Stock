@@ -8,8 +8,6 @@ export interface Category {
 
 export interface Product {
   id: number;
-  sku: string;
-  barcode: string | null;
   name: string;
   category_id: number | null;
   unit: string;
@@ -20,20 +18,41 @@ export interface Product {
   updated_at: string;
 }
 
-export interface ProductWithStock extends Product {
+export interface ProductVariant {
+  id: number;
+  product_id: number;
+  size: string | null;
+  color: string | null;
+  sku: string;
+  barcode: string | null;
+  label: string;
+  is_default: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface VariantWithStock extends ProductVariant {
   stock_quantity: number;
 }
 
 export interface LowStockItem {
+  variant_id: number;
   product_id: number;
+  product_name: string;
   sku: string;
-  name: string;
+  size: string | null;
+  color: string | null;
+  label: string;
   quantity: number;
 }
 
 export interface StockMovement {
   id: number;
+  variant_id: number;
   product_id: number;
+  product_name: string;
+  sku: string;
+  variant_label: string;
   movement_type: MovementType;
   quantity: number;
   reference: string | null;
@@ -55,9 +74,26 @@ export interface NewCategory {
 
 export type UpdateCategory = NewCategory;
 
-export interface NewProduct {
+export interface NewVariant {
+  size: string | null;
+  color: string | null;
   sku: string;
   barcode: string | null;
+}
+
+export type UpdateVariant = NewVariant;
+
+export interface NewProduct {
+  name: string;
+  category_id: number | null;
+  unit: string;
+  purchase_price_cents: number;
+  sale_price_cents: number;
+  image_path: string | null;
+  variants: NewVariant[];
+}
+
+export interface UpdateProduct {
   name: string;
   category_id: number | null;
   unit: string;
@@ -66,10 +102,8 @@ export interface NewProduct {
   image_path: string | null;
 }
 
-export type UpdateProduct = NewProduct;
-
 export interface NewMovement {
-  product_id: number;
+  variant_id: number;
   movement_type: MovementType;
   quantity: number;
   reference: string | null;
