@@ -3,7 +3,9 @@
 use async_trait::async_trait;
 
 use crate::dto::{NewCategory, NewMovement, NewProduct, UpdateCategory, UpdateProduct};
-use crate::entities::{Category, DashboardSummary, LowStockItem, Product, StockMovement};
+use crate::entities::{
+    Category, DashboardSummary, LowStockItem, Product, ProductWithStock, StockMovement,
+};
 use stock_common::Result;
 
 #[async_trait]
@@ -18,6 +20,9 @@ pub trait CategoryRepository: Send + Sync {
 #[async_trait]
 pub trait ProductRepository: Send + Sync {
     async fn list_products(&self) -> Result<Vec<Product>>;
+    /// List every product ordered by id together with its current stock
+    /// quantity. A product without a row in `stock` reports `0`.
+    async fn list_products_with_stock(&self) -> Result<Vec<ProductWithStock>>;
     async fn get_product(&self, id: i64) -> Result<Product>;
     async fn create_product(&self, input: &NewProduct) -> Result<Product>;
     async fn update_product(&self, id: i64, input: &UpdateProduct) -> Result<Product>;

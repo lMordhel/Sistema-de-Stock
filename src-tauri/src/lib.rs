@@ -9,8 +9,8 @@ pub use stock_storage;
 
 use stock_core::{
     Category, CategoryRepository, DashboardRepository, DashboardSummary, InventoryRepository,
-    NewCategory, NewMovement, NewProduct, Product, ProductRepository, StockMovement,
-    UpdateCategory, UpdateProduct,
+    LowStockItem, NewCategory, NewMovement, NewProduct, Product, ProductRepository,
+    ProductWithStock, StockMovement, UpdateCategory, UpdateProduct,
 };
 use stock_storage::SqliteStorage;
 use tauri::{Manager, State};
@@ -70,6 +70,17 @@ async fn list_products(state: State<'_, AppState>) -> CommandResult<Vec<Product>
     state
         .storage
         .list_products()
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn list_products_with_stock(
+    state: State<'_, AppState>,
+) -> CommandResult<Vec<ProductWithStock>> {
+    state
+        .storage
+        .list_products_with_stock()
         .await
         .map_err(|e| e.to_string())
 }
@@ -148,6 +159,15 @@ async fn dashboard_summary(state: State<'_, AppState>) -> CommandResult<Dashboar
         .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+async fn low_stock_items(state: State<'_, AppState>) -> CommandResult<Vec<LowStockItem>> {
+    state
+        .storage
+        .low_stock_items()
+        .await
+        .map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -166,13 +186,15 @@ pub fn run() {
             update_category,
             delete_category,
             list_products,
+            list_products_with_stock,
             get_product,
             create_product,
             update_product,
             delete_product,
             register_movement,
             list_movements,
-            dashboard_summary
+            dashboard_summary,
+            low_stock_items
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

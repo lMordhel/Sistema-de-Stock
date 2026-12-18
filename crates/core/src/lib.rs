@@ -12,7 +12,8 @@ pub mod rules;
 
 pub use dto::{NewCategory, NewMovement, NewProduct, UpdateCategory, UpdateProduct};
 pub use entities::{
-    Category, DashboardSummary, LowStockItem, MovementType, Product, StockMovement,
+    Category, DashboardSummary, LowStockItem, MovementType, Product, ProductWithStock,
+    StockMovement,
 };
 pub use repositories::{
     CategoryRepository, DashboardRepository, InventoryRepository, ProductRepository,

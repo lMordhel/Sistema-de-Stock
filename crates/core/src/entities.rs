@@ -80,6 +80,17 @@ pub struct LowStockItem {
     pub quantity: i64,
 }
 
+/// A product together with its current stock quantity.
+///
+/// `stock_quantity` is the quantity available right now. A product without a
+/// row in `stock` reports `0`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ProductWithStock {
+    #[serde(flatten)]
+    pub product: Product,
+    pub stock_quantity: i64,
+}
+
 /// Aggregated dashboard information.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DashboardSummary {
@@ -87,4 +98,43 @@ pub struct DashboardSummary {
     pub valor_inventario_cents: i64,
     pub productos_stock_bajo: i64,
     pub ultimos_movimientos: Vec<StockMovement>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_product() -> Product {
+        Product {
+            id: 1,
+            sku: "SKU-1".into(),
+            barcode: None,
+            name: "Agua".into(),
+            category_id: None,
+            unit: "unit".into(),
+            purchase_price_cents: 100,
+            sale_price_cents: 200,
+            image_path: None,
+            created_at: "2026-01-01 00:00:00".into(),
+            updated_at: "2026-01-01 00:00:00".into(),
+        }
+    }
+
+    #[test]
+    fn product_with_stock_serializes_flat() {
+        let item = ProductWithStock {
+            product: sample_product(),
+            stock_quantity: 7,
+        };
+
+        let value = serde_json::to_value(&item).unwrap();
+        let object = value.as_object().unwrap();
+
+        assert!(!object.contains_key("product"));
+        assert_eq!(object["id"], serde_json::json!(1));
+        assert_eq!(object["sku"], serde_json::json!("SKU-1"));
+        assert_eq!(object["name"], serde_json::json!("Agua"));
+        assert_eq!(object["sale_price_cents"], serde_json::json!(200));
+        assert_eq!(object["stock_quantity"], serde_json::json!(7));
+    }
 }

@@ -8,3 +8,6 @@ description = "Domain entities and use cases for Sistema de Stock"
 stock-common = { path = "../common" }
 serde.workspace = true
 async-trait.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

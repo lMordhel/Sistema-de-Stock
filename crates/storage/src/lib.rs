@@ -15,8 +15,8 @@ use stock_core::{
     apply_movement, validate_new_category, validate_new_product, validate_update_category,
     validate_update_product, Category, CategoryRepository, DashboardRepository, DashboardSummary,
     InventoryRepository, LowStockItem, MovementType, NewCategory, NewMovement, NewProduct, Product,
-    ProductRepository, StockMovement, UpdateCategory, UpdateProduct, DEFAULT_MOVEMENTS_LIMIT,
-    LOW_STOCK_THRESHOLD, RECENT_MOVEMENTS_LIMIT,
+    ProductRepository, ProductWithStock, StockMovement, UpdateCategory, UpdateProduct,
+    DEFAULT_MOVEMENTS_LIMIT, LOW_STOCK_THRESHOLD, RECENT_MOVEMENTS_LIMIT,
 };
 
 /// SQL migrations for the database schema.
@@ -144,6 +144,22 @@ impl From<ProductRow> for Product {
 }
 
 #[derive(Debug, FromRow)]
+struct ProductWithStockRow {
+    #[sqlx(flatten)]
+    product: ProductRow,
+    stock_quantity: i64,
+}
+
+impl From<ProductWithStockRow> for ProductWithStock {
+    fn from(row: ProductWithStockRow) -> Self {
+        ProductWithStock {
+            product: Product::from(row.product),
+            stock_quantity: row.stock_quantity,
+        }
+    }
+}
+
+#[derive(Debug, FromRow)]
 struct MovementRow {
     id: i64,
     product_id: i64,
@@ -178,6 +194,9 @@ impl TryFrom<MovementRow> for StockMovement {
 
 const PRODUCT_SELECT: &str = "SELECT id, sku, barcode, name, category_id, unit, \
      purchase_price_cents, sale_price_cents, image_path, created_at, updated_at FROM products";
+
+const PRODUCT_WITH_STOCK_SELECT: &str = "SELECT p.*, COALESCE(s.quantity, 0) AS stock_quantity \
+     FROM products p LEFT JOIN stock s ON s.product_id = p.id";
 
 const MOVEMENT_SELECT: &str = "SELECT id, product_id, movement_type, quantity, reference, note, \
      created_at FROM stock_movements";
@@ -254,6 +273,15 @@ impl ProductRepository for SqliteStorage {
             .await
             .map_err(map_db_error)?;
         Ok(rows.into_iter().map(Product::from).collect())
+    }
+
+    async fn list_products_with_stock(&self) -> Result<Vec<ProductWithStock>> {
+        let query = format!("{PRODUCT_WITH_STOCK_SELECT} ORDER BY p.id ASC");
+        let rows = sqlx::query_as::<_, ProductWithStockRow>(&query)
+            .fetch_all(&self.pool)
+            .await
+            .map_err(map_db_error)?;
+        Ok(rows.into_iter().map(ProductWithStock::from).collect())
     }
 
     async fn get_product(&self, id: i64) -> Result<Product> {

@@ -14,7 +14,9 @@ Sistema de escritorio de control de stock. Monolito modular: Tauri 2 + React/TS 
 
 - **T1 — Fase 0: Scaffolding** (S1, S2) · ruta: escritor `gentle-ai-worker` · commit `562c661` `chore: scaffold Tauri 2 + React/TS + SQLx workspace` ✅
 - **T2a — Fase 1: Backend núcleo** (S3, S4, S5) · ruta: escritor `gentle-ai-worker` · commit `241b147` `feat: catalog, inventory movements and dashboard backend` ✅
-- **T2b — Fase 1: Frontend** (S3, S5) · ruta: escritor · commit `feat: pantallas de productos, categorías, inventario y dashboard`
+- **T2b — Fase 1: Frontend** (S3, S5) · ruta: escritor · commit `c11053f` `feat: product, category, inventory and dashboard views` ✅
+- **T2c — Fase 1: Comandos de stock** (S3, S4) · ruta: escritor · commit `feat: expose stock quantity and low stock items`
+- **T2d — Fase 1: Frontend consume stock real** (S3) · ruta: escritor · commit `refactor: read stock from backend instead of movement history`
 - **T3 — Fase 2: Proveedores y Compras** (S3) · ruta: escritor · commit `feat: proveedores y compras`
 - **T4 — Fase 3: Reportes** (S3) · ruta: escritor · commit `feat: reportes y exportación CSV/PDF`
 - **T5 — Fase 4: Administración** (S3) · ruta: escritor · commit `feat: usuarios, roles, auditoría y backups`
@@ -30,3 +32,4 @@ Sistema de escritorio de control de stock. Monolito modular: Tauri 2 + React/TS 
 - **L6** — RDD desactivado para el clon (`gentle-ai review mode disable --scope clone`) por decisión del usuario (consumo de tokens). La revisión nativa de la Fase 0 quedó sin resolver (`lens_context_budget_exceeded`: 51 archivos, lock files + iconos superan el presupuesto del revisor) y se resolvió desactivando RDD; se reactivará manualmente cuando el proyecto esté en producción.
 - **L7** — "comienza la fase 1". Decisiones de diseño Fase 1: IDs INTEGER AUTOINCREMENT (SKU como clave de negocio única; UUID queda para la fase Postgres), precios en centavos enteros (INTEGER, no REAL: dinero nunca en coma flotante), umbral de stock bajo global = 5, valor de inventario = sale_price_cents.
 - **L8** — Fase 1a (backend) completa en `241b147`. Verificación inline (verificador independiente no admitido por formato de la declaración de riesgo): `cargo test --workspace` 7/7 core_flow OK, clippy -D warnings limpio, fmt ok, build ok. Revisado a mano el punto de alto riesgo (Risk: item 1, migración): esquema fiel, `foreign_keys(true)` en ambos constructores, `register_movement` y `create_product` en transacción con rollback por early-return, `stock-core` sin SQLx.
+- **L9** — Fase 1b (frontend) completa en `c11053f`. Desviación detectada: los comandos Tauri no exponen stock por producto ni ítems de stock bajo (existen `get_stock`/`low_stock_items` en el trait pero no como comandos), así que el frontend derivó el stock leyendo todo el historial (`list_movements(limit=1_000_000)`). Se corrige en T2c (comandos) + T2d (frontend los consume).
