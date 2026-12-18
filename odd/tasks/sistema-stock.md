@@ -13,7 +13,7 @@ Sistema de escritorio de control de stock. Monolito modular: Tauri 2 + React/TS 
 ## Tasks
 
 - **T1 — Fase 0: Scaffolding** (S1, S2) · ruta: escritor `gentle-ai-worker` · commit `562c661` `chore: scaffold Tauri 2 + React/TS + SQLx workspace` ✅
-- **T2a — Fase 1: Backend núcleo** (S3, S4, S5) · ruta: escritor `gentle-ai-worker` · commit `feat: backend de catálogo, inventario y dashboard`
+- **T2a — Fase 1: Backend núcleo** (S3, S4, S5) · ruta: escritor `gentle-ai-worker` · commit `241b147` `feat: catalog, inventory movements and dashboard backend` ✅
 - **T2b — Fase 1: Frontend** (S3, S5) · ruta: escritor · commit `feat: pantallas de productos, categorías, inventario y dashboard`
 - **T3 — Fase 2: Proveedores y Compras** (S3) · ruta: escritor · commit `feat: proveedores y compras`
 - **T4 — Fase 3: Reportes** (S3) · ruta: escritor · commit `feat: reportes y exportación CSV/PDF`
@@ -29,3 +29,4 @@ Sistema de escritorio de control de stock. Monolito modular: Tauri 2 + React/TS 
 - **L5** — Fase 0 completa: `cargo build/clippy/test/fmt` + `npm install/build` en verde. Baseline `54a546a` en main; scaffolding `562c661` en feat/stock-system (614 líneas, slice por encima de ~400 por plantilla/iconos generados; límite registrado).
 - **L6** — RDD desactivado para el clon (`gentle-ai review mode disable --scope clone`) por decisión del usuario (consumo de tokens). La revisión nativa de la Fase 0 quedó sin resolver (`lens_context_budget_exceeded`: 51 archivos, lock files + iconos superan el presupuesto del revisor) y se resolvió desactivando RDD; se reactivará manualmente cuando el proyecto esté en producción.
 - **L7** — "comienza la fase 1". Decisiones de diseño Fase 1: IDs INTEGER AUTOINCREMENT (SKU como clave de negocio única; UUID queda para la fase Postgres), precios en centavos enteros (INTEGER, no REAL: dinero nunca en coma flotante), umbral de stock bajo global = 5, valor de inventario = sale_price_cents.
+- **L8** — Fase 1a (backend) completa en `241b147`. Verificación inline (verificador independiente no admitido por formato de la declaración de riesgo): `cargo test --workspace` 7/7 core_flow OK, clippy -D warnings limpio, fmt ok, build ok. Revisado a mano el punto de alto riesgo (Risk: item 1, migración): esquema fiel, `foreign_keys(true)` en ambos constructores, `register_movement` y `create_product` en transacción con rollback por early-return, `stock-core` sin SQLx.

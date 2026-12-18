@@ -1,0 +1,85 @@
+import { invoke } from "@tauri-apps/api/core";
+import type {
+  Category,
+  DashboardSummary,
+  NewCategory,
+  NewMovement,
+  NewProduct,
+  Product,
+  StockMovement,
+  UpdateCategory,
+  UpdateProduct,
+} from "./types";
+
+export function errorMessage(error: unknown): string {
+  if (typeof error === "string") {
+    return error;
+  }
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return String(error);
+}
+
+export function listCategories(): Promise<Category[]> {
+  return invoke<Category[]>("list_categories");
+}
+
+export function createCategory(input: NewCategory): Promise<Category> {
+  return invoke<Category>("create_category", { input });
+}
+
+export function updateCategory(
+  id: number,
+  input: UpdateCategory,
+): Promise<Category> {
+  return invoke<Category>("update_category", { id, input });
+}
+
+export function deleteCategory(id: number): Promise<void> {
+  return invoke<void>("delete_category", { id });
+}
+
+export function listProducts(): Promise<Product[]> {
+  return invoke<Product[]>("list_products");
+}
+
+export function getProduct(id: number): Promise<Product> {
+  return invoke<Product>("get_product", { id });
+}
+
+export function createProduct(input: NewProduct): Promise<Product> {
+  return invoke<Product>("create_product", { input });
+}
+
+export function updateProduct(
+  id: number,
+  input: UpdateProduct,
+): Promise<Product> {
+  return invoke<Product>("update_product", { id, input });
+}
+
+export function deleteProduct(id: number): Promise<void> {
+  return invoke<void>("delete_product", { id });
+}
+
+export function registerMovement(input: NewMovement): Promise<StockMovement> {
+  return invoke<StockMovement>("register_movement", { input });
+}
+
+export function listMovements(
+  productId?: number,
+  limit?: number,
+): Promise<StockMovement[]> {
+  return invoke<StockMovement[]>("list_movements", {
+    productId: productId ?? null,
+    limit: limit ?? null,
+  });
+}
+
+export function dashboardSummary(): Promise<DashboardSummary> {
+  return invoke<DashboardSummary>("dashboard_summary");
+}
+
+/** Large limit used to rebuild per-product stock from the movement history. */
+export const ALL_MOVEMENTS_LIMIT = 1_000_000;
