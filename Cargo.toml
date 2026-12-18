@@ -1,5 +1,6 @@
 [workspace]
 members = ["src-tauri", "crates/common", "crates/core", "crates/storage"]
+default-members = ["crates/common", "crates/core", "crates/storage"]
 resolver = "2"
 
 [workspace.dependencies]
@@ -9,6 +10,12 @@ thiserror = "2"
 async-trait = "0.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 sqlx = { version = "0.8", features = ["runtime-tokio", "sqlite", "migrate"] }
+
+[profile.dev]
+debug = 1
+
+[profile.dev.package."*"]
+debug = false
 
 # Optimized release profile inherited from the Tauri template.
 [profile.release]
